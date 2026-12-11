@@ -1,0 +1,60 @@
+{
+	"name": "n8n-nodes-resgatafacil",
+	"version": "0.1.0",
+	"description": "Nós do n8n para a API da Plataforma Resgata Fácil: campanhas de WhatsApp com modelos aprovados, públicos, relatórios e eventos por webhook.",
+	"license": "MIT",
+	"homepage": "https://github.com/resgatafacil/n8n-nodes-resgatafacil#readme",
+	"bugs": {
+		"url": "https://github.com/resgatafacil/n8n-nodes-resgatafacil/issues"
+	},
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"resgata facil",
+		"whatsapp",
+		"campanhas"
+	],
+	"author": {
+		"name": "Resgata Fácil",
+		"email": "contato@resgatafacil.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/resgatafacil/n8n-nodes-resgatafacil.git"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"test": "vitest run",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/ResgataFacilApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/ResgataFacil/ResgataFacil.node.js",
+			"dist/nodes/ResgataFacilTrigger/ResgataFacilTrigger.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "1.5.5",
+		"eslint": "9.32.0",
+		"n8n-workflow": "2.50.9",
+		"prettier": "3.6.2",
+		"typescript": "5.9.2",
+		"vitest": "5.1.2"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}

@@ -1,0 +1,162 @@
+{
+  "name": "Resgata Fácil: verificar assinatura do webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "resgata-facil",
+        "responseMode": "onReceived",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "id": "6f1d8a52-2a5e-4a58-9d0e-1a7c1b8e0001",
+      "name": "Webhook Resgata Fácil",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "6f1d8a52-2a5e-4a58-9d0e-1a7c1b8e00aa"
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nconst secret = $env.RESGATA_WEBHOOK_SECRET || '';\nconst item = $input.first();\nconst header = String(item.json.headers['x-resgata-signature'] || '');\nconst rawBody = await this.helpers.getBinaryDataBuffer(0, 'data');\n\nlet timestamp = 0;\nconst signatures = [];\nfor (const part of header.split(',')) {\n  const [key, value = ''] = part.trim().split('=', 2);\n  if (key === 't') timestamp = Number(value);\n  if (key === 'v1') signatures.push(value);\n}\n\nfunction matchesAnySignature() {\n  const expected = Buffer.from(crypto.createHmac('sha256', secret).update(`${timestamp}.`).update(rawBody).digest('hex'));\n  return signatures.some((signature) => {\n    const received = Buffer.from(signature);\n    return received.length === expected.length && crypto.timingSafeEqual(received, expected);\n  });\n}\n\nconst fresh = timestamp > 0 && Math.abs(Date.now() / 1000 - timestamp) <= 300;\nconst valid = secret !== '' && fresh && matchesAnySignature();\n\nreturn [{ json: { valid, event: valid ? JSON.parse(rawBody.toString('utf8')) : null } }];"
+      },
+      "id": "6f1d8a52-2a5e-4a58-9d0e-1a7c1b8e0002",
+      "name": "Verificar assinatura",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "6f1d8a52-2a5e-4a58-9d0e-1a7c1b8e00c1",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6f1d8a52-2a5e-4a58-9d0e-1a7c1b8e0003",
+      "name": "Assinatura válida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6f1d8a52-2a5e-4a58-9d0e-1a7c1b8e00d1",
+              "name": "id",
+              "value": "={{ $json.event.id }}",
+              "type": "string"
+            },
+            {
+              "id": "6f1d8a52-2a5e-4a58-9d0e-1a7c1b8e00d2",
+              "name": "type",
+              "value": "={{ $json.event.type }}",
+              "type": "string"
+            },
+            {
+              "id": "6f1d8a52-2a5e-4a58-9d0e-1a7c1b8e00d3",
+              "name": "data",
+              "value": "={{ $json.event.data }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6f1d8a52-2a5e-4a58-9d0e-1a7c1b8e0004",
+      "name": "Processar evento",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        680,
+        -100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "6f1d8a52-2a5e-4a58-9d0e-1a7c1b8e0005",
+      "name": "Ignorar entrega inválida",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        680,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Resgata Fácil": {
+      "main": [
+        [
+          {
+            "node": "Verificar assinatura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar assinatura": {
+      "main": [
+        [
+          {
+            "node": "Assinatura válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assinatura válida?": {
+      "main": [
+        [
+          {
+            "node": "Processar evento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ignorar entrega inválida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

@@ -1,0 +1,18 @@
+{
+	"node": "n8n-nodes-resgatafacil.resgataFacil",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Communication", "Marketing & Content"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/resgatafacil/n8n-nodes-resgatafacil/blob/main/GUIA.md#credencial"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/resgatafacil/n8n-nodes-resgatafacil/blob/main/GUIA.md"
+			}
+		]
+	}
+}

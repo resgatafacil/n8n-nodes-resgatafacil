@@ -1,0 +1,120 @@
+{
+  "name": "Resgata Fácil: lead do formulário para modelo no WhatsApp",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-resgata-facil",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "9b3c2e71-5d4f-4c1a-8e2b-2c9d3f4a0001",
+      "name": "Lead do formulário",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "9b3c2e71-5d4f-4c1a-8e2b-2c9d3f4a00aa"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://app.resgatafacil.com/api/platform/v1/audiences",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'n8n:' + $execution.id + ':audience' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ name: 'Lead do site: ' + $json.body.name, contacts: [{ phone: $json.body.phone, name: $json.body.name }] }) }}",
+        "options": {}
+      },
+      "id": "9b3c2e71-5d4f-4c1a-8e2b-2c9d3f4a0002",
+      "name": "Criar público",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Resgata Fácil (Header Auth)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://app.resgatafacil.com/api/platform/v1/campaigns",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'n8n:' + $execution.id + ':campaign' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ name: 'Boas-vindas: ' + $('Lead do formulário').item.json.body.name, template_id: 'tpl_SEU_MODELO', audience_id: $json.data.id, variables: { '1': '@nome' } }) }}",
+        "options": {}
+      },
+      "id": "9b3c2e71-5d4f-4c1a-8e2b-2c9d3f4a0003",
+      "name": "Criar campanha",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Resgata Fácil (Header Auth)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Lead do formulário": {
+      "main": [
+        [
+          {
+            "node": "Criar público",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar público": {
+      "main": [
+        [
+          {
+            "node": "Criar campanha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

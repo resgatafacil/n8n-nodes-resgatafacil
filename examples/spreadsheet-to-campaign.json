@@ -1,0 +1,142 @@
+{
+  "name": "Resgata Fácil: planilha para campanha no WhatsApp",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Enviar planilha para campanha",
+        "formDescription": "Planilha com as colunas telefone e nome na primeira linha.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "planilha",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".xlsx, .xls, .csv",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5d1f0c2a-7b3e-4f8a-9c6d-1e2f3a4b0001",
+      "name": "Planilha enviada",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "5d1f0c2a-7b3e-4f8a-9c6d-1e2f3a4b00aa"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "binaryPropertyName": "planilha",
+        "options": {}
+      },
+      "id": "5d1f0c2a-7b3e-4f8a-9c6d-1e2f3a4b0002",
+      "name": "Ler linhas da planilha",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "audience",
+        "operation": "create",
+        "audienceName": "={{ 'Planilha ' + $now.toFormat('dd/MM/yyyy HH:mm') }}",
+        "contactsInputMode": "items",
+        "itemPhone": "={{ $json.telefone }}",
+        "itemName": "={{ $json.nome }}"
+      },
+      "id": "5d1f0c2a-7b3e-4f8a-9c6d-1e2f3a4b0003",
+      "name": "Criar público com todas as linhas",
+      "type": "n8n-nodes-resgatafacil.resgataFacil",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ],
+      "credentials": {
+        "resgataFacilApi": {
+          "id": "",
+          "name": "Resgata Fácil API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "campaign",
+        "operation": "create",
+        "campaignName": "={{ $json.name }}",
+        "templateId": "tpl_SEU_MODELO",
+        "audienceId": "={{ $json.id }}",
+        "templateVariables": {
+          "variable": [
+            {
+              "index": 1,
+              "value": "@nome"
+            }
+          ]
+        },
+        "campaignOptions": {}
+      },
+      "id": "5d1f0c2a-7b3e-4f8a-9c6d-1e2f3a4b0004",
+      "name": "Criar campanha",
+      "type": "n8n-nodes-resgatafacil.resgataFacil",
+      "typeVersion": 1,
+      "position": [
+        720,
+        0
+      ],
+      "credentials": {
+        "resgataFacilApi": {
+          "id": "",
+          "name": "Resgata Fácil API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Planilha enviada": {
+      "main": [
+        [
+          {
+            "node": "Ler linhas da planilha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler linhas da planilha": {
+      "main": [
+        [
+          {
+            "node": "Criar público com todas as linhas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar público com todas as linhas": {
+      "main": [
+        [
+          {
+            "node": "Criar campanha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
