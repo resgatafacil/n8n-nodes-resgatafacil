@@ -1,4 +1,4 @@
-import type { IDataObject, INodeProperties } from 'n8n-workflow';
+import type { IDataObject, IExecuteFunctions, INodeProperties } from 'n8n-workflow';
 
 import { apiData, apiPaginatedList } from '../../shared/transport';
 import type { OperationHandlers } from './common';
@@ -23,11 +23,21 @@ export const templateProperties: INodeProperties[] = [
 			{
 				name: 'Listar',
 				value: 'list',
-				description: 'Lista os modelos de mensagem da conta do WhatsApp Business vinculada',
+				description: 'Lista os modelos de mensagem de um número',
 				action: `Listar modelos`,
 			},
 		],
 		default: 'list',
+	},
+	{
+		displayName: 'Número Name or ID',
+		name: 'templateNumberId',
+		type: 'options',
+		typeOptions: { loadOptionsMethod: 'getMetaNumbers' },
+		default: '',
+		description:
+			'Cada número tem os próprios modelos. Vazio usa o número padrão da conta. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+		displayOptions: showFor(RESOURCE, ['get', 'list']),
 	},
 	{
 		displayName: 'ID Do Modelo',
@@ -91,13 +101,23 @@ export const templateProperties: INodeProperties[] = [
 	},
 ];
 
+function numberQuery(context: IExecuteFunctions, itemIndex: number): IDataObject {
+	const numberId = String(context.getNodeParameter('templateNumberId', itemIndex, '') ?? '');
+
+	return numberId === '' ? {} : { number_id: numberId };
+}
+
 export const templateOperations: OperationHandlers = {
 	async get(context, itemIndex) {
 		const templateId = context.getNodeParameter('templateId', itemIndex) as string;
 
 		return await apiData(
 			context,
-			{ method: 'GET', path: `/templates/${encodeId(templateId)}` },
+			{
+				method: 'GET',
+				path: `/templates/${encodeId(templateId)}`,
+				qs: numberQuery(context, itemIndex),
+			},
 			itemIndex,
 		);
 	},
@@ -107,7 +127,7 @@ export const templateOperations: OperationHandlers = {
 
 		return await apiPaginatedList(
 			context,
-			{ method: 'GET', path: '/templates', qs: filters },
+			{ method: 'GET', path: '/templates', qs: { ...filters, ...numberQuery(context, itemIndex) } },
 			readPageOptions(context, itemIndex, 100),
 			itemIndex,
 		);

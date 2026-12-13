@@ -7,6 +7,17 @@ export interface ApiErrorSummary {
 
 const WEBHOOK_SCOPE = 'webhooks:write';
 
+const REJECTION_SAMPLES_SHOWN = 5;
+
+const REJECTION_REASONS: Record<string, string> = {
+	invalid: 'telefone inválido',
+	duplicated: 'telefone repetido',
+	quarantined: 'contato em quarentena',
+	internacional_nao_habilitado: 'número internacional não habilitado',
+	variable_too_long: 'variável longa demais',
+	incomplete: 'dados incompletos',
+};
+
 function asObject(value: unknown): IDataObject {
 	return typeof value === 'object' && value !== null && !Array.isArray(value)
 		? (value as IDataObject)
@@ -46,6 +57,32 @@ function describeFields(fields: IDataObject): string | null {
 	return lines.length === 0 ? null : lines.join('\n');
 }
 
+function reasonLabel(reason: string): string {
+	return REJECTION_REASONS[reason] ?? reason;
+}
+
+function describeRejections(rejections: IDataObject, samples: unknown): string | null {
+	const counts = Object.entries(rejections).map(
+		([reason, count]) => `${reasonLabel(reason)}: ${String(count)}`,
+	);
+
+	if (counts.length === 0) {
+		return null;
+	}
+
+	const examples = (Array.isArray(samples) ? samples : [])
+		.slice(0, REJECTION_SAMPLES_SHOWN)
+		.map((sample) => asObject(sample))
+		.map((sample) => `${String(sample.phone ?? '')} (${reasonLabel(String(sample.reason ?? ''))})`);
+
+	return [
+		`Contatos recusados: ${counts.join(', ')}.`,
+		examples.length === 0 ? null : `Exemplos: ${examples.join('; ')}.`,
+	]
+		.filter((line): line is string => line !== null)
+		.join('\n');
+}
+
 export function summarizeApiError(statusCode: number, responseBody: unknown): ApiErrorSummary {
 	const error = asObject(asObject(responseBody).error);
 	const type = asText(error.type);
@@ -59,6 +96,7 @@ export function summarizeApiError(statusCode: number, responseBody: unknown): Ap
 		type === null ? null : `Código: ${type}`,
 		requestId === null ? null : `ID da requisição: ${requestId}`,
 		describeFields(asObject(error.fields)),
+		describeRejections(asObject(error.rejections), error.rejected_samples),
 	].filter((line): line is string => line !== null);
 
 	return { message, description: details.join('\n') };

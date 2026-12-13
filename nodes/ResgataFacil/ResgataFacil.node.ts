@@ -7,7 +7,7 @@ import type {
 } from 'n8n-workflow';
 import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
-import { getApprovedTemplates, getNumberTags, getNumbers } from './loadOptions';
+import { getApprovedTemplates, getMetaNumbers, getNumberTags, getNumbers } from './loadOptions';
 import { accountOperations, accountProperties } from './resources/account';
 import {
 	audienceOperations,
@@ -114,6 +114,7 @@ export class ResgataFacil implements INodeType {
 		loadOptions: {
 			getApprovedTemplates,
 			getNumbers,
+			getMetaNumbers,
 			getNumberTags,
 		},
 	};

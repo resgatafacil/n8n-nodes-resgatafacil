@@ -79,7 +79,7 @@ export class ResgataFacilTrigger implements INodeType {
 				name: 'events',
 				type: 'multiOptions',
 				required: true,
-				default: ['message.received'],
+				default: ['chat.message_received'],
 				options: WEBHOOK_EVENT_OPTIONS,
 				description:
 					'Eventos que iniciam o fluxo. O gatilho cadastra um webhook com esses eventos ao ativar o fluxo e remove ao desativar.',

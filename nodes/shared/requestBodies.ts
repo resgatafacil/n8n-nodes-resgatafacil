@@ -26,6 +26,7 @@ export interface ItemContacts {
 }
 
 export interface SendTemplateInput {
+	numberId?: number;
 	phone: string;
 	contactName: string;
 	templateId: string;
@@ -42,6 +43,7 @@ export interface IdempotencyKeyParts {
 }
 
 export interface CampaignOptions {
+	numberId?: number;
 	scheduleAt?: string;
 	sendUntil?: string;
 	dailySendLimit?: number;
@@ -183,6 +185,10 @@ export function buildCampaignBody(
 	const body: IDataObject = { template_id: templateId, audience_id: audienceId };
 	const trimmedName = truncateName(name);
 
+	if (options.numberId !== undefined && Number.isInteger(options.numberId) && options.numberId > 0) {
+		body.number_id = options.numberId;
+	}
+
 	if (trimmedName !== '') {
 		body.name = trimmedName;
 	}
@@ -228,5 +234,7 @@ export function buildSendTemplateCampaignBody(
 	const name =
 		input.campaignName.trim() === '' ? defaultSendTemplateName(input.phone) : input.campaignName;
 
-	return buildCampaignBody(name, input.templateId, audienceId, input.variables);
+	return buildCampaignBody(name, input.templateId, audienceId, input.variables, {
+		numberId: input.numberId,
+	});
 }

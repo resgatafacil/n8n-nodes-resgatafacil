@@ -74,6 +74,12 @@ export const WEBHOOK_EVENT_OPTIONS: INodePropertyOptions[] = [
 		description: 'Um contato respondeu a uma campanha',
 	},
 	{
+		name: 'Mensagem Recebida Em Qualquer Conversa (chat.message_received)',
+		value: 'chat.message_received',
+		description:
+			'Chegou uma mensagem de um contato em qualquer número do Workspace, mesmo fora de campanha',
+	},
+	{
 		name: 'Modelo Aprovado (template.approved)',
 		value: 'template.approved',
 		description: 'A Meta aprovou ou reativou um modelo',

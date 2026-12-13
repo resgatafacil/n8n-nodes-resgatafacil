@@ -10,7 +10,9 @@ import {
 	idempotencyKeyFor,
 	paginationProperties,
 	readPageOptions,
+	readSendingNumberId,
 	readTemplateVariables,
+	sendingNumberProperty,
 	showFor,
 	templateVariablesProperty,
 } from './common';
@@ -21,11 +23,11 @@ export const approvedTemplateProperty = (resource: string, operation: string): I
 	displayName: 'Modelo Name or ID',
 	name: 'templateId',
 	type: 'options',
-	typeOptions: { loadOptionsMethod: 'getApprovedTemplates' },
+	typeOptions: { loadOptionsMethod: 'getApprovedTemplates', loadOptionsDependsOn: ['sendingNumberId'] },
 	required: true,
 	default: '',
 	description:
-		'Modelo aprovado pela Meta que será enviado. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+		'Modelo aprovado do número que envia. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
 	displayOptions: showFor(resource, [operation]),
 });
 
@@ -79,6 +81,7 @@ export const campaignProperties: INodeProperties[] = [
 		description: 'Até 150 caracteres',
 		displayOptions: showFor(RESOURCE, ['create']),
 	},
+	sendingNumberProperty(RESOURCE, 'create'),
 	approvedTemplateProperty(RESOURCE, 'create'),
 	{
 		displayName: 'ID Do Público',
@@ -205,6 +208,7 @@ export const campaignOperations: OperationHandlers = {
 			context.getNodeParameter('audienceId', itemIndex) as string,
 			variables,
 			{
+				numberId: readSendingNumberId(context, itemIndex),
 				scheduleAt: options.scheduleAt as string | undefined,
 				sendUntil: options.sendUntil as string | undefined,
 				dailySendLimit: options.dailySendLimit as number | undefined,

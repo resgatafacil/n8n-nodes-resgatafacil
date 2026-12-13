@@ -10,7 +10,9 @@ import { approvedTemplateProperty, requireFilledVariables } from './campaign';
 import type { OperationHandlers } from './common';
 import {
 	idempotencyKeyFor,
+	readSendingNumberId,
 	readTemplateVariables,
+	sendingNumberProperty,
 	showFor,
 	templateVariablesProperty,
 } from './common';
@@ -53,6 +55,7 @@ export const messageProperties: INodeProperties[] = [
 		description: 'Usado quando uma variável do modelo é @nome',
 		displayOptions: showFor(RESOURCE, ['sendTemplate']),
 	},
+	sendingNumberProperty(RESOURCE, 'sendTemplate'),
 	approvedTemplateProperty(RESOURCE, 'sendTemplate'),
 	templateVariablesProperty(RESOURCE, 'sendTemplate'),
 	{
@@ -93,6 +96,7 @@ export const messageOperations: OperationHandlers = {
 		const input: SendTemplateInput = {
 			phone: context.getNodeParameter('phone', itemIndex) as string,
 			contactName: context.getNodeParameter('contactName', itemIndex, '') as string,
+			numberId: readSendingNumberId(context, itemIndex),
 			templateId: context.getNodeParameter('templateId', itemIndex) as string,
 			variables,
 			campaignName: options.campaignName ?? '',

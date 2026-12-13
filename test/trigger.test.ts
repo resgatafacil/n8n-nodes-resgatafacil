@@ -107,4 +107,25 @@ describe('summarizeApiError', () => {
 		expect(summary.message).toBe('Campos inválidos.');
 		expect(summary.description).toContain('url: URL inválida.');
 	});
+
+	it('says why every contact of a list was refused', () => {
+		const summary = summarizeApiError(422, {
+			error: {
+				type: 'no_valid_contacts',
+				message: 'Nenhum contato válido foi encontrado, então o público não foi criado.',
+				rejections: { invalid: 2, duplicated: 1 },
+				rejected_samples: [
+					{ index: 0, phone: 'abc', reason: 'invalid' },
+					{ index: 1, phone: '83999990000', reason: 'duplicated' },
+				],
+			},
+		});
+
+		expect(summary.description).toContain(
+			'Contatos recusados: telefone inválido: 2, telefone repetido: 1.',
+		);
+		expect(summary.description).toContain(
+			'Exemplos: abc (telefone inválido); 83999990000 (telefone repetido).',
+		);
+	});
 });

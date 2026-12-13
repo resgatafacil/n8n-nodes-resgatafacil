@@ -4,6 +4,8 @@ import { apiList, apiPaginatedList } from '../shared/transport';
 
 const USABLE_TEMPLATE_STATUSES = ['approved', 'reinstated'];
 
+const META_CHANNEL = 'meta_oficial';
+
 function templateOption(template: IDataObject): INodePropertyOptions {
 	const variables = (template.variables ?? {}) as IDataObject;
 	const count = Number(variables.count ?? 0);
@@ -27,15 +29,22 @@ function numberOption(number: IDataObject): INodePropertyOptions {
 	};
 }
 
+function sendingNumberQuery(context: ILoadOptionsFunctions): IDataObject {
+	const numberId = String(context.getCurrentNodeParameter('sendingNumberId') ?? '');
+
+	return numberId === '' ? {} : { number_id: numberId };
+}
+
 export async function getApprovedTemplates(
 	this: ILoadOptionsFunctions,
 ): Promise<INodePropertyOptions[]> {
+	const numberQuery = sendingNumberQuery(this);
 	const pages = await Promise.all(
 		USABLE_TEMPLATE_STATUSES.map(
 			async (status) =>
 				await apiPaginatedList(
 					this,
-					{ method: 'GET', path: '/templates', qs: { status } },
+					{ method: 'GET', path: '/templates', qs: { status, ...numberQuery } },
 					{ pageSize: 100 },
 				),
 		),
@@ -51,6 +60,12 @@ export async function getNumbers(this: ILoadOptionsFunctions): Promise<INodeProp
 	const numbers = await apiList(this, { method: 'GET', path: '/numbers' });
 
 	return numbers.map(numberOption);
+}
+
+export async function getMetaNumbers(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+	const numbers = await apiList(this, { method: 'GET', path: '/numbers' });
+
+	return numbers.filter((number) => number.channel === META_CHANNEL).map(numberOption);
 }
 
 export async function getNumberTags(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {

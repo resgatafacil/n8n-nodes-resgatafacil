@@ -50,18 +50,21 @@ As operações de lista têm **Return All** (segue `meta.next_cursor` até o fim
 
 | Campo | |
 |---|---|
+| Número que envia | Um número da Meta oficial do Workspace. Cada número tem os próprios modelos |
 | Telefone | Celular brasileiro em qualquer formato comum |
 | Nome do contato | Opcional. Preenche `@nome` |
-| Modelo | Lista os modelos `approved` e `reinstated` da conta |
+| Modelo | Lista os modelos `approved` e `reinstated` do número que envia |
 | Variáveis do modelo | Um valor por `{{n}}` do corpo. `@nome` usa o nome do contato; o resto vai como está |
 | Opções | Nome da campanha e do público (padrão `n8n: envio para <telefone>`) |
 
-O envio sai pelo número da Meta oficial vinculado à conexão: a API não escolhe número por campanha. As duas chamadas levam um `Idempotency-Key` formado pelo id da execução, o nó e o item, então repetir a mesma execução não cria um segundo envio. Não existe envio avulso fora de campanha.
+O envio sai pelo número escolhido (`number_id` em `POST /campaigns`). As duas chamadas levam um `Idempotency-Key` formado pelo id da execução, o nó e o item, então repetir a mesma execução não cria um segundo envio. Não existe envio avulso fora de campanha.
 
 ### Modelo
 
 - **Buscar**: `GET /templates/{id}`.
 - **Listar**: `GET /templates`, com filtros de status, categoria, idioma e parte do nome.
+
+Nas duas, o campo **Número** escolhe de qual número são os modelos (`number_id`): cada número tem os próprios, mesmo quando o nome se repete. Vazio usa o número padrão da conta.
 
 ### Público
 
@@ -81,7 +84,7 @@ O fluxo [`examples/spreadsheet-to-campaign.json`](examples/spreadsheet-to-campai
 1. **Form Trigger** com um campo de arquivo chamado `planilha` (ou Google Drive, e-mail, FTP: qualquer nó que traga o arquivo).
 2. **Extract from File** na operação **XLSX** (ou **CSV**), lendo o campo binário `planilha`. Cada linha vira um item, com os nomes da primeira linha da planilha como campos (`telefone`, `nome`…).
 3. **Resgata Fácil › Público › Criar** em **Um contato por item**: Telefone `{{ $json.telefone }}`, Nome do contato `{{ $json.nome }}` e, se o modelo usar outras colunas, uma Variável do contato para cada uma (`{{ $json.plano }}` vira `@variavel_1`).
-4. **Resgata Fácil › Campanha › Criar** com ID do público `{{ $json.id }}`, o modelo e as variáveis do modelo (`{{1}}` = `@nome`, `{{2}}` = `@variavel_1`…).
+4. **Resgata Fácil › Campanha › Criar** com o número que envia, ID do público `{{ $json.id }}`, o modelo e as variáveis do modelo (`{{1}}` = `@nome`, `{{2}}` = `@variavel_1`…).
 
 Sai **uma** campanha com todas as linhas. Não use **Mensagem › Enviar modelo para contato** para uma planilha: ele cria uma campanha por linha, e as campanhas do mesmo número entram numa fila, uma de cada vez.
 
@@ -89,7 +92,7 @@ Os telefones podem vir em qualquer formato comum, com ou sem DDI e como número 
 
 ### Campanha
 
-- **Criar**: `POST /campaigns` com nome, modelo, ID do público, variáveis e as opções agendar para, enviar até, limite diário de envios e limite de contatos.
+- **Criar**: `POST /campaigns` com o número que envia, nome, modelo (da lista de modelos desse número), ID do público, variáveis e as opções agendar para, enviar até, limite diário de envios e limite de contatos.
 - **Buscar**: `GET /campaigns/{id}`, qualquer campanha do Workspace.
 - **Listar**: `GET /campaigns` (as campanhas criadas por este token), com filtro por nome.
 - **Pausar** e **Retomar**: `POST /campaigns/{id}/pause` e `/resume`, com as mesmas travas do botão do app.
@@ -127,6 +130,7 @@ O n8n precisa estar acessível pela internet em `https` (no self-hosted, configu
 
 | Evento | Quando |
 |---|---|
+| `chat.message_received` | Chegou uma mensagem de um contato em qualquer número do Workspace, mesmo fora de campanha (padrão do gatilho). Traz `message.from`, `message.from_name`, `message.text` e o `number` que recebeu. Grupos e mensagens enviadas pelo próprio número ficam de fora; `from` vem `null` quando o WhatsApp esconde o número do contato |
 | `message.received` | Um contato respondeu a uma campanha |
 | `message.sent`, `message.delivered`, `message.read`, `message.failed` | Andamento de cada mensagem de campanha |
 | `contact.opted_out` | Um contato pediu para sair da lista |

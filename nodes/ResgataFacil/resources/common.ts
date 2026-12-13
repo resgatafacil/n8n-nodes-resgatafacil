@@ -56,6 +56,24 @@ export function readPageOptions(
 	return { pageSize, limit: context.getNodeParameter('limit', itemIndex, 50) as number };
 }
 
+export function sendingNumberProperty(resource: string, operation: string): INodeProperties {
+	return {
+		displayName: 'Número Que Envia Name or ID',
+		name: 'sendingNumberId',
+		type: 'options',
+		typeOptions: { loadOptionsMethod: 'getMetaNumbers' },
+		required: true,
+		default: '',
+		description:
+			'Número da Meta oficial que envia. Cada número tem os próprios modelos: a lista de modelos mostra os deste número. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+		displayOptions: showFor(resource, [operation]),
+	};
+}
+
+export function readSendingNumberId(context: IExecuteFunctions, itemIndex: number): number {
+	return Number(context.getNodeParameter('sendingNumberId', itemIndex));
+}
+
 export function templateVariablesProperty(resource: string, operation: string): INodeProperties {
 	return {
 		displayName: 'Variáveis Do Modelo',

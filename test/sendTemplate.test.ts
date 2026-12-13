@@ -57,6 +57,13 @@ describe('buildSendTemplateCampaignBody', () => {
 		expect(Object.keys(body.variables as IDataObject)).toEqual(['1', '2']);
 	});
 
+	it('sends from the chosen number', () => {
+		expect(buildSendTemplateCampaignBody({ ...input, numberId: 4151 }, 'aud_9').number_id).toBe(4151);
+		expect(buildSendTemplateCampaignBody({ ...input, numberId: Number('') }, 'aud_9')).not.toHaveProperty(
+			'number_id',
+		);
+	});
+
 	it('leaves variables out for templates without variables', () => {
 		const body = buildSendTemplateCampaignBody(
 			{ ...input, variables: [], campaignName: 'Boas-vindas' },
@@ -161,6 +168,7 @@ function fakeContext(
 }
 
 const sendParameters: IDataObject = {
+	sendingNumberId: '4151',
 	phone: '11988880001',
 	contactName: 'Maria',
 	templateId: 'tpl_123',
@@ -194,6 +202,7 @@ describe('message.sendTemplate', () => {
 		});
 		expect(recorded[1].body).toEqual({
 			name: 'n8n: envio para 11988880001',
+			number_id: 4151,
 			template_id: 'tpl_123',
 			audience_id: 'aud_7',
 			variables: { '1': '@nome' },

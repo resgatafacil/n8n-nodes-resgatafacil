@@ -72,6 +72,7 @@
         "resource": "campaign",
         "operation": "create",
         "campaignName": "={{ $json.name }}",
+        "sendingNumberId": "SEU_NUMERO",
         "templateId": "tpl_SEU_MODELO",
         "audienceId": "={{ $json.id }}",
         "templateVariables": {
